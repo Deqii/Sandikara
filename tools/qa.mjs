@@ -74,9 +74,9 @@ check(
 check(
   "reduced motion CSS",
   /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/.test(
-    readFileSync("css/base.css", "utf8")
+    readFileSync("styles/base.css", "utf8")
   ),
-  "missing prefers-reduced-motion media query in css/base.css"
+  "missing prefers-reduced-motion media query in styles/base.css"
 );
 
 if (problems.length > 0) {

@@ -16,21 +16,30 @@ sandikara/
 ├─ api/
 │  ├─ chat.js          # POST /api/chat — validasi riwayat + panggil Gemini
 │  └─ consult.js       # POST /api/consult — terima permintaan konsultasi
-├─ css/
+├─ styles/
 │  ├─ tokens.css       # warna, font, spacing, radius, shadow
 │  ├─ base.css         # reset ringan, fokus, skip-link, reduced motion
-│  ├─ components.css   # navbar, tombol, FAQ, modal, form
-│  ├─ sections.css     # gaya per-seksi halaman
+│  ├─ components.css   # tombol, pill, komponen bersama
+│  ├─ layout.css       # navbar, footer, CTA
+│  ├─ pages/           # gaya per halaman/section
+│  │  ├─ home.css      # hero, highlights, FAQ
+│  │  ├─ services.css
+│  │  ├─ works.css
+│  │  ├─ process.css
+│  │  └─ about.css
 │  ├─ chat.css         # widget chatbot (FAB, bubble, chips, input)
 │  └─ responsive.css   # breakpoint 1199px / 1099px / 899px / 640px / 520px / 480px
-├─ js/
-│  ├─ config.js        # konten dinamis (kontak, durasi proses, jawaban FAQ)
-│  ├─ main.js          # titik masuk, memanggil semua initializer
-│  ├─ nav.js           # menu navigasi + pill aktif
-│  ├─ faq.js           # akordeon FAQ
-│  ├─ modal.js         # modal konsultasi/privasi + submit form
-│  ├─ animations.js    # animasi GSAP (menghormati prefers-reduced-motion)
-│  └─ chatbot.js       # UI chat, riwayat sessionStorage, prefill form
+├─ scripts/
+│  ├─ core/
+│  │  ├─ config.js     # konten dinamis (kontak, durasi proses, jawaban FAQ)
+│  │  └─ main.js       # titik masuk, memanggil semua initializer
+│  ├─ components/
+│  │  ├─ nav.js        # menu navigasi + pill aktif
+│  │  ├─ faq.js        # akordeon FAQ
+│  │  ├─ modal.js      # modal konsultasi/privasi + submit form
+│  │  └─ chatbot.js    # UI chat, riwayat sessionStorage, prefill form
+│  └─ effects/
+│     └─ animations.js # animasi GSAP (menghormati prefers-reduced-motion)
 ├─ assets/
 │  ├─ brand/           # aset brand di assets/brand/ (logo, icon, mascot SVG) — di-track git
 │  │  ├─ sandikara-logo.svg
@@ -39,7 +48,7 @@ sandikara/
 │  │  └─ sandikara-mascot.svg
 │  ├─ favicon.svg
 │  └─ apple-touch-icon.png
-├─ scripts/
+├─ tools/
 │  ├─ check.mjs        # cek file wajib, sintaks, CSS/HTML
 │  └─ qa.mjs           # audit aksesibilitas statis (heading, ARIA, landmark)
 ├─ tests/              # unit test (node:test)
@@ -76,13 +85,13 @@ npm run dev
 
 ## Mengubah konten placeholder
 
-Sebagian besar teks ada di markup `index.html`. Konten yang dipakai berulang atau dinamis dipusatkan di `js/config.js`:
+Sebagian besar teks ada di markup `index.html`. Konten yang dipakai berulang atau dinamis dipusatkan di `scripts/core/config.js`:
 
 - `config.contacts` — `workingHours`, `email`, `whatsapp`. Elemen dengan atribut `data-config="email"` / `data-config="whatsapp"` / `data-config="workingHours"` akan terisi otomatis (link `mailto:` dan `wa.me` dibuat dari nilai ini).
 - `config.processDurations` — daftar durasi tiap langkah proses. Elemen dengan `data-duration="0"`, `data-duration="1"`, dst. mengambil nilai sesuai indeks.
 - `config.faqAnswers` — daftar jawaban FAQ, berurutan sesuai urutan item FAQ di `index.html`.
 
-Setelah mengubah `js/config.js`, cukup reload halaman (tidak perlu build step).
+Setelah mengubah `scripts/core/config.js`, cukup reload halaman (tidak perlu build step).
 
 ## Skrip
 
