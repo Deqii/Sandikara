@@ -7,25 +7,33 @@ const css = ["tokens", "base", "components", "sections", "chat", "responsive"]
   .map((name) => readFileSync(`css/${name}.css`, "utf8"))
   .join("\n");
 
-test("brand assets exist in public/", () => {
+test("brand assets exist in assets/brand/", () => {
   for (const file of [
-    "public/sandikara-logo.svg",
-    "public/sandikara-logo-reversed.svg",
-    "public/sandikara-icon.svg",
-    "public/sandikara-mascot.svg",
+    "assets/brand/sandikara-logo.svg",
+    "assets/brand/sandikara-logo-reversed.svg",
+    "assets/brand/sandikara-icon.svg",
+    "assets/brand/sandikara-mascot.svg",
   ]) {
     assert.ok(existsSync(file), `${file} is missing`);
   }
 });
 
+test("site does not depend on a root public/ directory", () => {
+  assert.doesNotMatch(html, /public\//, "index.html still references public/");
+  const checkSource = readFileSync("scripts/check.mjs", "utf8");
+  assert.doesNotMatch(checkSource, /public\//, "check.mjs still references public/");
+  const gitignore = readFileSync(".gitignore", "utf8");
+  assert.match(gitignore, /^public\/$/m, ".gitignore should ignore public/");
+});
+
 test("navbar and footer use the real brand logo", () => {
-  const logos = html.match(/src="public\/sandikara-logo\.svg"/g) || [];
+  const logos = html.match(/src="assets\/brand\/sandikara-logo\.svg"/g) || [];
   assert.ok(logos.length >= 2, "expected logo in navbar and footer");
   assert.doesNotMatch(html, />\s*S\s*</, "placeholder S logo still present");
 });
 
 test("mascot is used in hero, FAQ, CTA, chat header, and FAB", () => {
-  const mascots = html.match(/src="public\/sandikara-mascot\.svg"/g) || [];
+  const mascots = html.match(/src="assets\/brand\/sandikara-mascot\.svg"/g) || [];
   assert.ok(mascots.length >= 5, `expected at least 5 mascot uses, found ${mascots.length}`);
   for (const className of [
     "hero__mascot",
@@ -60,10 +68,10 @@ test("responsive styles include the legacy breakpoints", () => {
 test("check script requires the brand assets", () => {
   const source = readFileSync("scripts/check.mjs", "utf8");
   for (const file of [
-    "public/sandikara-logo.svg",
-    "public/sandikara-logo-reversed.svg",
-    "public/sandikara-icon.svg",
-    "public/sandikara-mascot.svg",
+    "assets/brand/sandikara-logo.svg",
+    "assets/brand/sandikara-logo-reversed.svg",
+    "assets/brand/sandikara-icon.svg",
+    "assets/brand/sandikara-mascot.svg",
   ]) {
     assert.ok(source.includes(`"${file}"`), `check.mjs does not require ${file}`);
   }
@@ -71,6 +79,6 @@ test("check script requires the brand assets", () => {
 
 test("README documents the brand assets folder and tracked state", () => {
   const readme = readFileSync("README.md", "utf8");
-  assert.match(readme, /public\//, "README should mention public/");
+  assert.match(readme, /assets\/brand\//, "README should mention assets/brand/");
   assert.match(readme, /1199/, "README should mention 1199px breakpoint");
 });

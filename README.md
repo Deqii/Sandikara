@@ -31,12 +31,14 @@ sandikara/
 │  ├─ modal.js         # modal konsultasi/privasi + submit form
 │  ├─ animations.js    # animasi GSAP (menghormati prefers-reduced-motion)
 │  └─ chatbot.js       # UI chat, riwayat sessionStorage, prefill form
-├─ public/             # aset brand (logo, icon, mascot SVG) — di-track git
-│  ├─ sandikara-logo.svg
-│  ├─ sandikara-logo-reversed.svg
-│  ├─ sandikara-icon.svg
-│  └─ sandikara-mascot.svg
-├─ assets/             # favicon lama & apple-touch-icon
+├─ assets/
+│  ├─ brand/           # aset brand di assets/brand/ (logo, icon, mascot SVG) — di-track git
+│  │  ├─ sandikara-logo.svg
+│  │  ├─ sandikara-logo-reversed.svg
+│  │  ├─ sandikara-icon.svg
+│  │  └─ sandikara-mascot.svg
+│  ├─ favicon.svg
+│  └─ apple-touch-icon.png
 ├─ scripts/
 │  ├─ check.mjs        # cek file wajib, sintaks, CSS/HTML
 │  └─ qa.mjs           # audit aksesibilitas statis (heading, ARIA, landmark)
@@ -108,7 +110,7 @@ Frontend menangani kegagalan dengan pesan ramah dan mengarahkan pengguna ke tomb
 
 1. Import repo ke Vercel.
 2. Set environment variable `GEMINI_API_KEY` di **Project Settings → Environment Variables** (Production, Preview, dan Development sesuai kebutuhan).
-3. Deploy. Tidak ada build step khusus; `api/` otomatis menjadi serverless function dan file statis disajikan apa adanya.
+3. Deploy. Tidak ada build step khusus; `api/` otomatis menjadi serverless function dan file statis disajikan apa adanya. Jangan membuat folder `public/` di root karena Vercel memperlakukannya sebagai static root dan halaman utama akan 404; aset brand disimpan di `assets/brand/`.
 
 Atau lewat CLI:
 
