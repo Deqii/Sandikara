@@ -31,9 +31,9 @@ test("apple-touch-icon is a 180x180 png", () => {
 
 test("index.html links an svg favicon", () => {
   const svgLink = iconLinks.find(
-    (tag) => attr(tag, "rel") === "icon" && attr(tag, "href") === "assets/favicon.svg"
+    (tag) => attr(tag, "rel") === "icon" && attr(tag, "href") === "public/sandikara-icon.svg"
   );
-  assert.ok(svgLink, "missing <link rel=\"icon\" href=\"assets/favicon.svg\">");
+  assert.ok(svgLink, "missing <link rel=\"icon\" href=\"public/sandikara-icon.svg\">");
   assert.equal(attr(svgLink, "type"), "image/svg+xml");
 });
 
