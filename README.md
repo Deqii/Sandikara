@@ -22,7 +22,7 @@ sandikara/
 │  ├─ components.css   # navbar, tombol, FAQ, modal, form
 │  ├─ sections.css     # gaya per-seksi halaman
 │  ├─ chat.css         # widget chatbot (FAB, bubble, chips, input)
-│  └─ responsive.css   # breakpoint 899px / 640px / 520px
+│  └─ responsive.css   # breakpoint 1199px / 1099px / 899px / 640px / 520px / 480px
 ├─ js/
 │  ├─ config.js        # konten dinamis (kontak, durasi proses, jawaban FAQ)
 │  ├─ main.js          # titik masuk, memanggil semua initializer
@@ -31,6 +31,12 @@ sandikara/
 │  ├─ modal.js         # modal konsultasi/privasi + submit form
 │  ├─ animations.js    # animasi GSAP (menghormati prefers-reduced-motion)
 │  └─ chatbot.js       # UI chat, riwayat sessionStorage, prefill form
+├─ public/             # aset brand (logo, icon, mascot SVG) — di-track git
+│  ├─ sandikara-logo.svg
+│  ├─ sandikara-logo-reversed.svg
+│  ├─ sandikara-icon.svg
+│  └─ sandikara-mascot.svg
+├─ assets/             # favicon lama & apple-touch-icon
 ├─ scripts/
 │  ├─ check.mjs        # cek file wajib, sintaks, CSS/HTML
 │  └─ qa.mjs           # audit aksesibilitas statis (heading, ARIA, landmark)

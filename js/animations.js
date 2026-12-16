@@ -22,6 +22,7 @@ function initHero(gsap) {
   const panel = $(".hero__abs-29");
   const badgeOne = $(".hero__flex-52");
   const badgeTwo = $(".hero__flex-54");
+  const mascot = $(".hero__mascot");
 
   const bars = dashboard ? $$(".hero__bar", dashboard) : [];
   const line = dashboard ? $$("svg path", dashboard)[1] : null;
@@ -123,6 +124,29 @@ function initHero(gsap) {
       }
     });
   }
+
+  if (mascot) {
+    timeline.fromTo(
+      mascot,
+      { y: 40, opacity: 0, scale: 0.85 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.8)" },
+      1.3
+    );
+  }
+}
+
+function initMascotIdle(gsap) {
+  const mascots = clean($$(".hero__mascot, .cta__mascot"));
+  mascots.forEach((mascot, index) => {
+    gsap.to(mascot, {
+      y: index % 2 === 0 ? -8 : 8,
+      duration: 2.6 + index * 0.3,
+      yoyo: true,
+      repeat: -1,
+      ease: "sine.inOut",
+      delay: 1.8 + index * 0.2,
+    });
+  });
 }
 
 function initSectionReveals(gsap) {
@@ -233,6 +257,7 @@ export function initAnimations() {
   if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
   initHero(gsap);
+  initMascotIdle(gsap);
   if (ScrollTrigger) initSectionReveals(gsap);
   initMagneticButtons(gsap);
 }

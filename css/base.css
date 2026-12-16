@@ -68,7 +68,9 @@ html {
   top: 16px;
 }
 
-.on-accent :focus-visible {
+.on-accent :focus-visible,
+.service--feature :focus-visible,
+.cta :focus-visible {
   outline-color: var(--color-white);
 }
 
