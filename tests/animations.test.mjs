@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const source = readFileSync("js/animations.js", "utf8");
+const source = readFileSync("scripts/effects/animations.js", "utf8");
 
 test("clean() tolerates a single Element before spreading", () => {
   assert.match(

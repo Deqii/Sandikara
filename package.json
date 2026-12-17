@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vercel dev",
-    "check": "node scripts/check.mjs",
+    "check": "node tools/check.mjs",
     "test": "node --test",
-    "qa": "node scripts/qa.mjs",
+    "qa": "node tools/qa.mjs",
     "verify": "npm run check && npm test && npm run qa"
   },
   "dependencies": {

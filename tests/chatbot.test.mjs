@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatTranscript, inferService, fetchWithTimeout } from "../js/chatbot.js";
+import { formatTranscript, inferService, fetchWithTimeout } from "../scripts/components/chatbot.js";
 
 test("formatTranscript labels roles and skips empty content", () => {
   const text = formatTranscript([

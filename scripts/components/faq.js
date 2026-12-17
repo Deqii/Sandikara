@@ -1,4 +1,4 @@
-import { config } from "./config.js";
+import { config } from "../core/config.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

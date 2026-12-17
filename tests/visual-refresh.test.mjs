@@ -3,8 +3,20 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
 const html = readFileSync("index.html", "utf8");
-const css = ["tokens", "base", "components", "sections", "chat", "responsive"]
-  .map((name) => readFileSync(`css/${name}.css`, "utf8"))
+const css = [
+  "styles/tokens.css",
+  "styles/base.css",
+  "styles/components.css",
+  "styles/layout.css",
+  "styles/pages/home.css",
+  "styles/pages/services.css",
+  "styles/pages/works.css",
+  "styles/pages/process.css",
+  "styles/pages/about.css",
+  "styles/chat.css",
+  "styles/responsive.css",
+]
+  .map((file) => readFileSync(file, "utf8"))
   .join("\n");
 
 test("brand assets exist in assets/brand/", () => {
@@ -20,7 +32,7 @@ test("brand assets exist in assets/brand/", () => {
 
 test("site does not depend on a root public/ directory", () => {
   assert.doesNotMatch(html, /public\//, "index.html still references public/");
-  const checkSource = readFileSync("scripts/check.mjs", "utf8");
+  const checkSource = readFileSync("tools/check.mjs", "utf8");
   assert.doesNotMatch(checkSource, /public\//, "check.mjs still references public/");
   const gitignore = readFileSync(".gitignore", "utf8");
   assert.match(gitignore, /^public\/$/m, ".gitignore should ignore public/");
@@ -48,14 +60,14 @@ test("mascot is used in hero, FAQ, CTA, chat header, and FAB", () => {
 });
 
 test("animations handle the hero mascot and idle motion", () => {
-  const source = readFileSync("js/animations.js", "utf8");
+  const source = readFileSync("scripts/effects/animations.js", "utf8");
   assert.match(source, /hero__mascot/);
   assert.match(source, /Mascot|mascot/);
   assert.match(source, /prefers-reduced-motion/);
 });
 
 test("responsive styles include the legacy breakpoints", () => {
-  const responsive = readFileSync("css/responsive.css", "utf8");
+  const responsive = readFileSync("styles/responsive.css", "utf8");
   for (const width of ["1199", "1099", "899", "640", "520"]) {
     assert.match(
       responsive,
@@ -66,7 +78,7 @@ test("responsive styles include the legacy breakpoints", () => {
 });
 
 test("check script requires the brand assets", () => {
-  const source = readFileSync("scripts/check.mjs", "utf8");
+  const source = readFileSync("tools/check.mjs", "utf8");
   for (const file of [
     "assets/brand/sandikara-logo.svg",
     "assets/brand/sandikara-logo-reversed.svg",
