@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
 const html = readFileSync("index.html", "utf8");
+const layout = readFileSync("scripts/components/layout.js", "utf8");
+const shell = `${html}\n${layout}`;
 const css = [
   "styles/tokens.css",
   "styles/base.css",
@@ -39,13 +41,13 @@ test("site does not depend on a root public/ directory", () => {
 });
 
 test("navbar and footer use the real brand logo", () => {
-  const logos = html.match(/src="assets\/brand\/sandikara-logo\.svg"/g) || [];
+  const logos = layout.match(/src="\/assets\/brand\/sandikara-logo\.svg"/g) || [];
   assert.ok(logos.length >= 2, "expected logo in navbar and footer");
-  assert.doesNotMatch(html, />\s*S\s*</, "placeholder S logo still present");
+  assert.doesNotMatch(shell, />\s*S\s*</, "placeholder S logo still present");
 });
 
 test("mascot is used in hero, FAQ, CTA, chat header, and FAB", () => {
-  const mascots = html.match(/src="assets\/brand\/sandikara-mascot\.svg"/g) || [];
+  const mascots = shell.match(/src="\/assets\/brand\/sandikara-mascot\.svg"/g) || [];
   assert.ok(mascots.length >= 5, `expected at least 5 mascot uses, found ${mascots.length}`);
   for (const className of [
     "hero__mascot",
@@ -54,7 +56,7 @@ test("mascot is used in hero, FAQ, CTA, chat header, and FAB", () => {
     "chat__face",
     "fab__face",
   ]) {
-    assert.match(html, new RegExp(`class="${className}"`), `missing .${className} in index.html`);
+    assert.match(shell, new RegExp(`class="${className}"`), `missing .${className} in page or layout markup`);
     assert.match(css, new RegExp(`\\.${className}\\b`), `missing .${className} styles`);
   }
 });

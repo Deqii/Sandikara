@@ -31,9 +31,9 @@ test("apple-touch-icon is a 180x180 png", () => {
 
 test("index.html links an svg favicon", () => {
   const svgLink = iconLinks.find(
-    (tag) => attr(tag, "rel") === "icon" && attr(tag, "href") === "assets/brand/sandikara-icon.svg"
+    (tag) => attr(tag, "rel") === "icon" && attr(tag, "href") === "/assets/brand/sandikara-icon.svg"
   );
-  assert.ok(svgLink, "missing <link rel=\"icon\" href=\"assets/brand/sandikara-icon.svg\">");
+  assert.ok(svgLink, "missing <link rel=\"icon\" href=\"/assets/brand/sandikara-icon.svg\">");
   assert.equal(attr(svgLink, "type"), "image/svg+xml");
 });
 
@@ -41,7 +41,7 @@ test("index.html links an apple-touch-icon", () => {
   const appleLink = iconLinks.find(
     (tag) =>
       attr(tag, "rel") === "apple-touch-icon" &&
-      attr(tag, "href") === "assets/apple-touch-icon.png"
+      attr(tag, "href") === "/assets/apple-touch-icon.png"
   );
   assert.ok(appleLink, "missing apple-touch-icon link");
 });
@@ -57,6 +57,7 @@ test("every icon link resolves to an existing asset (no 404)", () => {
   for (const tag of iconLinks) {
     const href = attr(tag, "href");
     assert.ok(href, `icon link without href: ${tag}`);
-    assert.ok(existsSync(href), `icon link points to missing file: ${href}`);
+    const file = href.replace(/^\/+/, "");
+    assert.ok(existsSync(file), `icon link points to missing file: ${href}`);
   }
 });

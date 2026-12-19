@@ -1,4 +1,32 @@
 export const config = {
+  routes: {
+    home: "/",
+    layanan: "/layanan",
+    karya: "/karya",
+    proses: "/proses",
+    tentang: "/tentang",
+    faq: "/tentang#faq",
+  },
+  navItems: [
+    { label: "Layanan", href: "/layanan" },
+    { label: "Karya", href: "/karya" },
+    { label: "Proses", href: "/proses" },
+    { label: "Tentang", href: "/tentang" },
+  ],
+  footerLinks: {
+    layanan: [
+      { label: "Website", href: "/layanan" },
+      { label: "Aplikasi mobile", href: "/layanan" },
+      { label: "Desain tampilan", href: "/layanan" },
+      { label: "Hosting dan perawatan", href: "/layanan" },
+    ],
+    perusahaan: [
+      { label: "Tentang", href: "/tentang" },
+      { label: "Karya", href: "/karya" },
+      { label: "Proses", href: "/proses" },
+      { label: "FAQ", href: "/tentang#faq" },
+    ],
+  },
   contacts: {
     workingHours: "Senin–Jumat",
     email: "halo@sandikara.com",
