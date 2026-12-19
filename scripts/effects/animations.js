@@ -4,6 +4,20 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const clean = (targets) =>
   (targets instanceof Element ? [targets] : [...(targets || [])]).filter(Boolean);
 
+function initPageHero(gsap) {
+  const hero = $(".page-hero");
+  if (!hero) return;
+
+  const elements = clean(hero.children);
+  if (!elements.length) return;
+
+  gsap.fromTo(
+    elements,
+    { y: 24, opacity: 0 },
+    { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.12 }
+  );
+}
+
 function initHero(gsap) {
   const heading = $(".hero__text-2");
   if (!heading) return;
@@ -15,6 +29,8 @@ function initHero(gsap) {
 
   const underline = $("em", heading);
   if (underline) underline.insertAdjacentHTML("beforeend", "<i></i>");
+  const underlineLine = underline ? $("i", underline) : null;
+  const headingLines = $$(".ln > span", heading);
 
   const copy = [...heading.parentElement.children].filter((el) => el !== heading);
   const blob = $(".hero__abs-8");
@@ -33,15 +49,17 @@ function initHero(gsap) {
 
   const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-  timeline.fromTo(
-    "h1 .ln > span",
-    { yPercent: 110 },
-    { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.12 }
-  );
-
-  if (underline) {
+  if (headingLines.length) {
     timeline.fromTo(
-      "h1 em i",
+      headingLines,
+      { yPercent: 110 },
+      { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.12 }
+    );
+  }
+
+  if (underlineLine) {
+    timeline.fromTo(
+      underlineLine,
       { scaleX: 0 },
       { scaleX: 1, duration: 0.7 },
       "-=.3"
@@ -164,7 +182,9 @@ function initSectionReveals(gsap) {
     });
   };
 
-  $$("h2").forEach((heading) => reveal([heading], heading));
+  $$("h2")
+    .filter((heading) => !heading.closest(".page-hero"))
+    .forEach((heading) => reveal([heading], heading));
 
   const highlights = $(".highlights-wrap");
   if (highlights && highlights.firstElementChild) {
@@ -180,21 +200,25 @@ function initSectionReveals(gsap) {
   const process = $(".process__steps");
   if (process) {
     process.insertAdjacentHTML("beforebegin", '<div class="prog"><i></i></div>');
+    const progress = process.previousElementSibling;
+    const progressBar = progress ? $("i", progress) : null;
     reveal(process.children, process, { stagger: 0.14 });
-    gsap.fromTo(
-      ".prog i",
-      { scaleX: 0 },
-      {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: process,
-          start: "top 75%",
-          end: "bottom 60%",
-          scrub: 0.6,
-        },
-      }
-    );
+    if (progressBar) {
+      gsap.fromTo(
+        progressBar,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: process,
+            start: "top 75%",
+            end: "bottom 60%",
+            scrub: 0.6,
+          },
+        }
+      );
+    }
   }
 
   const about = $(".about__grid");
@@ -257,6 +281,7 @@ export function initAnimations() {
   if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
   initHero(gsap);
+  initPageHero(gsap);
   initMascotIdle(gsap);
   if (ScrollTrigger) initSectionReveals(gsap);
   initMagneticButtons(gsap);
