@@ -24,3 +24,31 @@ test("h2 reveals pass a collection, not a bare element", () => {
     "h2 reveals should pass [heading]"
   );
 });
+
+test("animations support sub-page .page-hero entrance reveals", () => {
+  assert.match(
+    source,
+    /\.page-hero\b/,
+    "animations.js must reveal sub-page .page-hero content"
+  );
+  assert.match(
+    source,
+    /function\s+initPageHero\s*\(/,
+    "animations.js should isolate page hero animation in initPageHero()"
+  );
+});
+
+test("page hero animation safely skips pages without a .page-hero element", () => {
+  const pageHero = source.slice(source.indexOf("function initPageHero"));
+  const body = pageHero.slice(0, pageHero.indexOf("\nfunction "));
+  assert.match(
+    body,
+    /if\s*\(!hero\)\s*return\s*;/,
+    "initPageHero() must return early when .page-hero is absent"
+  );
+  assert.doesNotMatch(
+    body,
+    /gsap\.timeline\(/,
+    "do not build a timeline before verifying the page hero has targets"
+  );
+});

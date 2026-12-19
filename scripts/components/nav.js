@@ -1,6 +1,23 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+export function normalizeRoute(pathname) {
+  let path = typeof pathname === "string" ? pathname.trim() : "";
+  path = path.split(/[?#]/)[0].replace(/\\/g, "/");
+  if (!path) return "/";
+  path = path.replace(/\/index\.html?$/i, "/");
+  path = path.replace(/\.html?$/i, "");
+  if (path === "/pages" || path === "/pages/") path = "/";
+  else if (path.startsWith("/pages/")) path = path.slice("/pages".length);
+  path = path.replace(/\/+$/, "");
+  if (!path) return "/";
+  return path.startsWith("/") ? path : `/${path}`;
+}
+
+export function isActiveRoute(href, pathname) {
+  return normalizeRoute(href) === normalizeRoute(pathname);
+}
+
 export function initNav() {
   const gsap = window.gsap;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -54,21 +71,9 @@ export function initNav() {
   links.forEach((link) => link.addEventListener("mouseenter", () => move(link)));
   nav.addEventListener("mouseleave", () => (active ? move(active) : hide()));
 
-  const observer = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const match = links.find((link) => link.hash === "#" + entry.target.dataset.s);
-        setActive(match);
-      }),
-    { rootMargin: "-35% 0px -55% 0px" }
+  const pathname = window.location.pathname;
+  const current = links.find((link) =>
+    isActiveRoute(link.getAttribute("href"), pathname)
   );
-
-  ["layanan", "karya", "proses", "tentang"].forEach((id) => {
-    const anchor = document.getElementById(id);
-    const section = anchor && anchor.closest(".w");
-    if (!section) return;
-    section.dataset.s = id;
-    observer.observe(section);
-  });
+  setActive(current || null);
 }
