@@ -2,7 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const html = readFileSync("index.html", "utf8");
+const PAGES = [
+  "index.html",
+  "pages/layanan.html",
+  "pages/karya.html",
+  "pages/proses.html",
+  "pages/tentang.html",
+];
+
+const pages = PAGES.map((page) => ({ page, html: readFileSync(page, "utf8") }));
+const html = pages.map(({ html }) => html).join("\n");
 const layout = readFileSync("scripts/components/layout.js", "utf8");
 const shell = `${html}\n${layout}`;
 const css = [
@@ -32,10 +41,16 @@ test("brand assets exist in assets/brand/", () => {
   }
 });
 
-test("site does not depend on a root public/ directory", () => {
-  assert.doesNotMatch(html, /public\//, "index.html still references public/");
+test("no HTML page depends on a root public/ directory", () => {
+  for (const { page, html } of pages) {
+    assert.doesNotMatch(html, /public\//, `${page} still references public/`);
+  }
   const checkSource = readFileSync("tools/check.mjs", "utf8");
-  assert.doesNotMatch(checkSource, /public\//, "check.mjs still references public/");
+  assert.match(
+    checkSource,
+    /includes\(["']public\/["']\)/,
+    "check.mjs must reject public/ references"
+  );
   const gitignore = readFileSync(".gitignore", "utf8");
   assert.match(gitignore, /^public\/$/m, ".gitignore should ignore public/");
 });
@@ -46,9 +61,21 @@ test("navbar and footer use the real brand logo", () => {
   assert.doesNotMatch(shell, />\s*S\s*</, "placeholder S logo still present");
 });
 
+test("every page places the CTA mascot and Beranda keeps the hero mascot", () => {
+  for (const { page, html } of pages) {
+    assert.match(
+      html,
+      /class="cta__mascot"/,
+      `${page} is missing the CTA mascot image`
+    );
+  }
+  const home = pages.find(({ page }) => page === "index.html").html;
+  assert.match(home, /class="hero__mascot"/, "Beranda is missing the hero mascot");
+});
+
 test("mascot is used in hero, CTA, chat header, and FAB with FAQ styles ready", () => {
   const mascots = shell.match(/src="\/assets\/brand\/sandikara-mascot\.svg"/g) || [];
-  assert.ok(mascots.length >= 4, `expected at least 4 mascot uses, found ${mascots.length}`);
+  assert.ok(mascots.length >= 6, `expected at least 6 mascot uses, found ${mascots.length}`);
   for (const className of ["hero__mascot", "cta__mascot", "chat__face", "fab__face"]) {
     assert.match(shell, new RegExp(`class="${className}"`), `missing .${className} in page or layout markup`);
   }
@@ -81,7 +108,7 @@ test("responsive styles include the legacy breakpoints", () => {
   }
 });
 
-test("check script requires the brand assets", () => {
+test("check script requires the brand assets and every HTML page", () => {
   const source = readFileSync("tools/check.mjs", "utf8");
   for (const file of [
     "assets/brand/sandikara-logo.svg",
@@ -90,6 +117,9 @@ test("check script requires the brand assets", () => {
     "assets/brand/sandikara-mascot.svg",
   ]) {
     assert.ok(source.includes(`"${file}"`), `check.mjs does not require ${file}`);
+  }
+  for (const page of PAGES) {
+    assert.ok(source.includes(`"${page}"`), `check.mjs does not require ${page}`);
   }
 });
 

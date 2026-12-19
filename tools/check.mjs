@@ -2,11 +2,20 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+const HTML_PAGES = [
+  "index.html",
+  "pages/layanan.html",
+  "pages/karya.html",
+  "pages/proses.html",
+  "pages/tentang.html",
+];
+
 const required = [
   ".env.example",
   ".gitignore",
   "package.json",
-  "index.html",
+  "vercel.json",
+  ...HTML_PAGES,
   "assets/favicon.svg",
   "assets/apple-touch-icon.png",
   "assets/brand/sandikara-logo.svg",
@@ -24,7 +33,12 @@ const required = [
   "styles/pages/about.css",
   "styles/responsive.css",
   "styles/chat.css",
+  "scripts/core/main.js",
+  "scripts/core/config.js",
+  "scripts/components/layout.js",
+  "scripts/components/nav.js",
   "scripts/components/chatbot.js",
+  "scripts/effects/animations.js",
   "api/chat.js",
 ];
 let failed = false;
@@ -73,16 +87,22 @@ for (const file of walk("styles")) {
   checked += 1;
 }
 
-if (existsSync("index.html")) {
-  const html = readFileSync("index.html", "utf8");
+for (const page of HTML_PAGES) {
+  if (!existsSync(page)) continue;
+  const html = readFileSync(page, "utf8");
   if (/\sstyle\s*=/.test(html)) {
-    console.error("inline style attribute found in index.html");
+    console.error(`inline style attribute found in ${page}`);
     failed = true;
   }
   if (html.includes("[style*=")) {
-    console.error("legacy [style*=...] selector found in index.html");
+    console.error(`legacy [style*=...] selector found in ${page}`);
     failed = true;
   }
+  if (html.includes("public/")) {
+    console.error(`legacy public/ reference found in ${page}`);
+    failed = true;
+  }
+  checked += 1;
 }
 
 if (failed) process.exit(1);
