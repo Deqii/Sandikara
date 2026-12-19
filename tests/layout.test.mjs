@@ -13,10 +13,17 @@ test("vercel.json configures clean URLs and page rewrites", () => {
   const rewrites = Object.fromEntries(
     vercel.rewrites.map(({ source, destination }) => [source, destination])
   );
-  assert.equal(rewrites["/layanan"], "/pages/layanan.html");
-  assert.equal(rewrites["/karya"], "/pages/karya.html");
-  assert.equal(rewrites["/proses"], "/pages/proses.html");
-  assert.equal(rewrites["/tentang"], "/pages/tentang.html");
+  assert.equal(rewrites["/layanan"], "/pages/layanan");
+  assert.equal(rewrites["/karya"], "/pages/karya");
+  assert.equal(rewrites["/proses"], "/pages/proses");
+  assert.equal(rewrites["/tentang"], "/pages/tentang");
+  for (const [source, destination] of Object.entries(rewrites)) {
+    assert.doesNotMatch(
+      destination,
+      /\.html?$/i,
+      `rewrite ${source} destination must omit .html when cleanUrls is enabled`
+    );
+  }
 });
 
 test("config.js centralizes clean navigation and footer routes", async () => {
