@@ -2,16 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const html = readFileSync("index.html", "utf8");
+const PAGES = [
+  "index.html",
+  "pages/layanan.html",
+  "pages/karya.html",
+  "pages/proses.html",
+  "pages/tentang.html",
+];
 
-const linkTags = [...html.matchAll(/<link\b[^>]*>/gi)].map((match) => match[0]);
 const attr = (tag, name) => {
   const match = tag.match(new RegExp(`\\b${name}="([^"]*)"`, "i"));
   return match ? match[1] : null;
 };
-const iconLinks = linkTags.filter((tag) =>
-  /\brel="(?:icon|apple-touch-icon)"/i.test(tag)
-);
+
+const iconLinks = (html) =>
+  [...html.matchAll(/<link\b[^>]*>/gi)]
+    .map((match) => match[0])
+    .filter((tag) => /\brel="(?:icon|apple-touch-icon)"/i.test(tag));
 
 test("favicon svg asset exists and uses brand blue", () => {
   assert.ok(existsSync("assets/favicon.svg"), "assets/favicon.svg is missing");
@@ -29,35 +36,44 @@ test("apple-touch-icon is a 180x180 png", () => {
   assert.equal(png.readUInt32BE(20), 180);
 });
 
-test("index.html links an svg favicon", () => {
-  const svgLink = iconLinks.find(
-    (tag) => attr(tag, "rel") === "icon" && attr(tag, "href") === "/assets/brand/sandikara-icon.svg"
-  );
-  assert.ok(svgLink, "missing <link rel=\"icon\" href=\"/assets/brand/sandikara-icon.svg\">");
-  assert.equal(attr(svgLink, "type"), "image/svg+xml");
-});
+for (const page of PAGES) {
+  test(`${page} links the brand svg favicon and apple-touch-icon`, () => {
+    const links = iconLinks(readFileSync(page, "utf8"));
 
-test("index.html links an apple-touch-icon", () => {
-  const appleLink = iconLinks.find(
-    (tag) =>
-      attr(tag, "rel") === "apple-touch-icon" &&
-      attr(tag, "href") === "/assets/apple-touch-icon.png"
-  );
-  assert.ok(appleLink, "missing apple-touch-icon link");
-});
+    const svgLink = links.find(
+      (tag) =>
+        attr(tag, "rel") === "icon" &&
+        attr(tag, "href") === "/assets/brand/sandikara-icon.svg"
+    );
+    assert.ok(
+      svgLink,
+      `${page} missing <link rel="icon" href="/assets/brand/sandikara-icon.svg">`
+    );
+    assert.equal(attr(svgLink, "type"), "image/svg+xml");
 
-test("index.html declares navy theme-color", () => {
-  const meta = html.match(/<meta\b[^>]*name="theme-color"[^>]*>/i);
-  assert.ok(meta, "missing <meta name=\"theme-color\">");
-  assert.match(meta[0], /content="#0b2239"/i);
-});
+    const appleLink = links.find(
+      (tag) =>
+        attr(tag, "rel") === "apple-touch-icon" &&
+        attr(tag, "href") === "/assets/apple-touch-icon.png"
+    );
+    assert.ok(appleLink, `${page} missing apple-touch-icon link`);
+  });
 
-test("every icon link resolves to an existing asset (no 404)", () => {
-  assert.ok(iconLinks.length > 0, "no icon links found in index.html");
-  for (const tag of iconLinks) {
-    const href = attr(tag, "href");
-    assert.ok(href, `icon link without href: ${tag}`);
-    const file = href.replace(/^\/+/, "");
-    assert.ok(existsSync(file), `icon link points to missing file: ${href}`);
-  }
-});
+  test(`${page} declares navy theme-color`, () => {
+    const html = readFileSync(page, "utf8");
+    const meta = html.match(/<meta\b[^>]*name="theme-color"[^>]*>/i);
+    assert.ok(meta, `${page} missing <meta name="theme-color">`);
+    assert.match(meta[0], /content="#0b2239"/i);
+  });
+
+  test(`${page} icon links resolve to existing assets (no 404)`, () => {
+    const links = iconLinks(readFileSync(page, "utf8"));
+    assert.ok(links.length > 0, `no icon links found in ${page}`);
+    for (const tag of links) {
+      const href = attr(tag, "href");
+      assert.ok(href, `${page} icon link without href: ${tag}`);
+      const file = href.replace(/^\/+/, "");
+      assert.ok(existsSync(file), `${page} icon link points to missing file: ${href}`);
+    }
+  });
+}

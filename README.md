@@ -34,12 +34,18 @@ sandikara/
 │  │  ├─ config.js     # konten dinamis (kontak, durasi proses, jawaban FAQ)
 │  │  └─ main.js       # titik masuk, memanggil semua initializer
 │  ├─ components/
+│  │  ├─ layout.js     # navbar, footer, dan overlay bersama (modal, chat, FAB)
 │  │  ├─ nav.js        # menu navigasi + pill aktif
 │  │  ├─ faq.js        # akordeon FAQ
 │  │  ├─ modal.js      # modal konsultasi/privasi + submit form
 │  │  └─ chatbot.js    # UI chat, riwayat sessionStorage, prefill form
 │  └─ effects/
 │     └─ animations.js # animasi GSAP (menghormati prefers-reduced-motion)
+├─ pages/              # halaman multi-page
+│  ├─ layanan.html     # /layanan
+│  ├─ karya.html       # /karya
+│  ├─ proses.html      # /proses
+│  └─ tentang.html     # /tentang (+ #faq)
 ├─ assets/
 │  ├─ brand/           # aset brand di assets/brand/ (logo, icon, mascot SVG) — di-track git
 │  │  ├─ sandikara-logo.svg
@@ -53,10 +59,29 @@ sandikara/
 │  └─ qa.mjs           # audit aksesibilitas statis (heading, ARIA, landmark)
 ├─ tests/              # unit test (node:test)
 ├─ legacy/             # backup prototipe lama (tidak di-track git)
-├─ index.html
+├─ index.html          # / (Beranda)
+├─ vercel.json         # clean URLs + rewrite /layanan, /karya, /proses, /tentang
 ├─ .env.example
 └─ package.json
 ```
+
+## Rute halaman
+
+Situs terdiri dari lima halaman statis. `vercel.json` memakai `cleanUrls` sehingga
+`.html` disembunyikan dan rute bersih di-rewrite ke folder `pages/`:
+
+| Rute | Berkas | Isi |
+|------|--------|-----|
+| `/` | `index.html` | Beranda (hero, highlights, teaser, CTA) |
+| `/layanan` | `pages/layanan.html` | Enam layanan |
+| `/karya` | `pages/karya.html` | Konsep karya |
+| `/proses` | `pages/proses.html` | Empat langkah proses |
+| `/tentang` | `pages/tentang.html` | Cerita, nilai, tim, dan `#faq` |
+
+Seluruh halaman memuat stylesheet global yang sama (`styles/tokens.css`,
+`base.css`, `components.css`, `layout.css`, `chat.css`, `responsive.css`) dan
+satu stylesheet khusus halaman di `styles/pages/`. Navbar, footer, dan overlay
+dirender oleh `scripts/components/layout.js` agar tidak diduplikasi di tiap HTML.
 
 ## Prasyarat
 
@@ -85,11 +110,11 @@ npm run dev
 
 ## Mengubah konten placeholder
 
-Sebagian besar teks ada di markup `index.html`. Konten yang dipakai berulang atau dinamis dipusatkan di `scripts/core/config.js`:
+Sebagian besar teks ada di markup tiap halaman (`index.html` dan `pages/*.html`). Konten yang dipakai berulang atau dinamis dipusatkan di `scripts/core/config.js`:
 
 - `config.contacts` — `workingHours`, `email`, `whatsapp`. Elemen dengan atribut `data-config="email"` / `data-config="whatsapp"` / `data-config="workingHours"` akan terisi otomatis (link `mailto:` dan `wa.me` dibuat dari nilai ini).
 - `config.processDurations` — daftar durasi tiap langkah proses. Elemen dengan `data-duration="0"`, `data-duration="1"`, dst. mengambil nilai sesuai indeks.
-- `config.faqAnswers` — daftar jawaban FAQ, berurutan sesuai urutan item FAQ di `index.html`.
+- `config.faqAnswers` — daftar jawaban FAQ, berurutan sesuai urutan item FAQ di `pages/tentang.html`.
 
 Setelah mengubah `scripts/core/config.js`, cukup reload halaman (tidak perlu build step).
 
@@ -98,9 +123,9 @@ Setelah mengubah `scripts/core/config.js`, cukup reload halaman (tidak perlu bui
 | Perintah | Fungsi |
 |----------|--------|
 | `npm run dev` | Menjalankan situs + API via `vercel dev`. |
-| `npm run check` | Cek file wajib, sintaks JS, keseimbangan CSS, dan larangan inline style. |
+| `npm run check` | Cek file wajib (termasuk `vercel.json` dan 5 halaman), sintaks JS, keseimbangan CSS, serta larangan inline `style` dan `public/`. |
 | `npm test` | Menjalankan seluruh unit test `node:test`. |
-| `npm run qa` | Audit aksesibilitas statis pada `index.html`. |
+| `npm run qa` | Audit aksesibilitas statis pada `index.html` dan semua `pages/*.html`. |
 | `npm run verify` | `check` + `test` + `qa` sekaligus. |
 
 ## Endpoint serverless
@@ -142,7 +167,7 @@ Situs statis bisa di-deploy ke Pages. Endpoint `api/` perlu diporting ke Cloudfl
 
 ## QA manual
 
-Unit test dan audit statis tidak menggantikan uji di browser. Sebelum rilis, jalankan `npm run dev` lalu periksa:
+Unit test dan audit statis tidak menggantikan uji di browser. Sebelum rilis, jalankan `npm run dev` lalu periksa kelima rute (`/`, `/layanan`, `/karya`, `/proses`, `/tentang`):
 
 **Viewport** — 375px, 640px, 900px, 1280px:
 
@@ -151,7 +176,7 @@ Unit test dan audit statis tidak menggantikan uji di browser. Sebelum rilis, jal
 
 **Alur pengguna:**
 
-- Navigasi anchor (`Layanan`, `Karya`, `Proses`, `Tentang`) menggulir ke section yang benar.
+- Navigasi (`Layanan`, `Karya`, `Proses`, `Tentang`) membuka rute yang benar dan tautan aktif tersorot.
 - FAQ: hanya satu item terbuka; klik item lain menutup yang sebelumnya.
 - Modal konsultasi: validasi field, submit sukses, dan modal privasi.
 - Chatbot: sapaan + chip `Web`/`Mobile`/`Keduanya`, kirim teks, indikator mengetik, balasan multi-turn, dan tombol **"Langsung isi form"** mengisi ringkasan + jenis layanan.
