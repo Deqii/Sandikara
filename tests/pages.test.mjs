@@ -2,7 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const PAGES = ["index.html", "pages/layanan.html", "pages/karya.html"];
+const PAGES = [
+  "index.html",
+  "pages/layanan.html",
+  "pages/karya.html",
+  "pages/proses.html",
+  "pages/tentang.html",
+];
 const GLOBAL_CSS = [
   "/styles/tokens.css",
   "/styles/base.css",
@@ -15,6 +21,8 @@ const PAGE_CSS = {
   "index.html": ["/styles/pages/home.css"],
   "pages/layanan.html": ["/styles/pages/services.css"],
   "pages/karya.html": ["/styles/pages/works.css"],
+  "pages/proses.html": ["/styles/pages/process.css"],
+  "pages/tentang.html": ["/styles/pages/about.css"],
 };
 const ALL_PAGE_CSS = [
   "/styles/pages/home.css",
@@ -30,7 +38,7 @@ const headingLevels = (html) =>
 const attrValues = (html, attr) =>
   [...html.matchAll(new RegExp(`\\b${attr}="([^"]+)"`, "gi"))].map((m) => m[1]);
 
-test("all three pages exist", () => {
+test("all site pages exist", () => {
   for (const page of PAGES) {
     assert.ok(existsSync(page), `${page} is missing`);
   }
@@ -194,4 +202,71 @@ test("Karya page has page hero, 3 expanded showcases, and no dead #karya links",
   const consultTriggers = html.match(/data-modal="consult"/g) || [];
   assert.ok(consultTriggers.length >= 3, "concept showcases need consultation CTAs");
   assert.match(html, /class="[^"]*\bcta__box-1\b/, "Karya needs the bottom CTA banner");
+});
+
+test("Proses page has page hero, 4 process steps with config durations, and CTA", () => {
+  const html = readFileSync("pages/proses.html", "utf8");
+
+  assert.match(html, /class="[^"]*\bpage-hero\b/, "Proses needs .page-hero");
+  assert.match(html, /class="[^"]*\bprocess__steps\b/, "Proses needs .process__steps");
+
+  for (const step of ["Riset", "Desain", "Pengembangan", "Peluncuran dan dukungan"]) {
+    assert.match(
+      html,
+      new RegExp(`<h3[^>]*>\\s*${step}\\s*</h3>`),
+      `Proses missing step: ${step}`
+    );
+  }
+
+  for (let index = 0; index < 4; index += 1) {
+    assert.match(
+      html,
+      new RegExp(`\\bdata-duration="${index}"`),
+      `Proses missing data-duration="${index}"`
+    );
+  }
+
+  assert.match(html, /class="[^"]*\bcta__box-1\b/, "Proses needs the bottom CTA banner");
+});
+
+test("Tentang page has story, values, team, FAQ anchor, and CTA", () => {
+  const html = readFileSync("pages/tentang.html", "utf8");
+
+  assert.match(html, /class="[^"]*\bpage-hero\b/, "Tentang needs .page-hero");
+  assert.match(html, /class="[^"]*\babout__stats\b/, "Tentang needs the sandi + kara story");
+  assert.match(html, /sandi/i);
+  assert.match(html, /kara/i);
+
+  for (const value of [
+    "Kode terdokumentasi dan mudah diwariskan",
+    "Rilis bertahap dengan progres yang selalu terlihat",
+    "Dukungan dan perawatan setelah peluncuran",
+  ]) {
+    assert.match(html, new RegExp(value), `Tentang missing value: ${value}`);
+  }
+
+  for (const member of ["Tio Prayuda", "Nadia MF"]) {
+    assert.match(html, new RegExp(member), `Tentang missing team member: ${member}`);
+  }
+
+  assert.match(html, /\bid="faq"/, "Tentang needs the #faq anchor");
+  assert.match(html, /class="[^"]*\bfaq__cta\b/, "Tentang needs the FAQ CTA card");
+  assert.equal(
+    (html.match(/class="q(?:\s+open)?"/g) || []).length,
+    8,
+    "Tentang needs 8 FAQ items"
+  );
+  assert.equal((html.match(/class="qh"/g) || []).length, 8, "FAQ items need .qh buttons");
+  assert.equal((html.match(/class="qa"/g) || []).length, 8, "FAQ items need .qa panels");
+  assert.match(html, /class="[^"]*\bcta__box-1\b/, "Tentang needs the bottom CTA banner");
+});
+
+test("Proses and Tentang pages have dedicated layout and FAQ styles", () => {
+  const processCss = readFileSync("styles/pages/process.css", "utf8");
+  const aboutCss = readFileSync("styles/pages/about.css", "utf8");
+
+  assert.match(processCss, /\.process__grid-4\b/);
+  assert.match(aboutCss, /\.about__grid-2\b/);
+  assert.match(aboutCss, /\.faq__box-1\b/, "Tentang must load FAQ styles from about.css");
+  assert.match(aboutCss, /\.faq__grid-4\b/, "Tentang must load FAQ grid styles from about.css");
 });
