@@ -56,6 +56,8 @@
 .works__text-56 { font: 600 11px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-blue); background: var(--color-sky-pale); border-radius: 99px; padding: 5px 10px; }
 .works__text-57 { font-size: 40px; line-height: 1.05; }
 .works__text-58 { font-size: 14px; margin: 8px 0 18px; }
+.works__highlights { margin: 0 0 18px; padding-left: 18px; color: var(--color-muted); font-size: 14px; line-height: 1.55; }
+.works__highlights li + li { margin-top: 4px; }
 .works__text-59 { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; text-decoration: none; }
 .works__flex-60 { width: 28px; height: 28px; border-radius: 50%; background: var(--color-blue); color: var(--color-white); display: flex; align-items: center; justify-content: center; }
 .works__flex-61 { padding: 0; overflow: hidden; border-radius: 24px; display: flex; min-height: 230px; grid-column: 2; }
