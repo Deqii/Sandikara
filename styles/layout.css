@@ -26,6 +26,19 @@
   margin: 20px 0 0;
 }
 
+.page-hero__eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-blue);
+  margin-bottom: 12px;
+}
+
+.page-hero .b {
+  margin-top: 28px;
+}
+
 .nb nav a {
   position: relative;
   z-index: 1;

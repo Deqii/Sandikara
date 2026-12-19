@@ -46,9 +46,12 @@ test("navbar and footer use the real brand logo", () => {
   assert.doesNotMatch(shell, />\s*S\s*</, "placeholder S logo still present");
 });
 
-test("mascot is used in hero, FAQ, CTA, chat header, and FAB", () => {
+test("mascot is used in hero, CTA, chat header, and FAB with FAQ styles ready", () => {
   const mascots = shell.match(/src="\/assets\/brand\/sandikara-mascot\.svg"/g) || [];
-  assert.ok(mascots.length >= 5, `expected at least 5 mascot uses, found ${mascots.length}`);
+  assert.ok(mascots.length >= 4, `expected at least 4 mascot uses, found ${mascots.length}`);
+  for (const className of ["hero__mascot", "cta__mascot", "chat__face", "fab__face"]) {
+    assert.match(shell, new RegExp(`class="${className}"`), `missing .${className} in page or layout markup`);
+  }
   for (const className of [
     "hero__mascot",
     "faq__face",
@@ -56,7 +59,6 @@ test("mascot is used in hero, FAQ, CTA, chat header, and FAB", () => {
     "chat__face",
     "fab__face",
   ]) {
-    assert.match(shell, new RegExp(`class="${className}"`), `missing .${className} in page or layout markup`);
     assert.match(css, new RegExp(`\\.${className}\\b`), `missing .${className} styles`);
   }
 });

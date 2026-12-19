@@ -102,6 +102,16 @@ h1 em i {
 .highlights__box-21 { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; background: var(--color-white); }
 .highlights__box-22 { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--color-white); }
 
+.home-teaser { padding-top: 88px; padding-bottom: 96px; }
+.home-teaser__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 32px; }
+.home-teaser__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-blue); margin-bottom: 12px; }
+.home-teaser__title { font-size: clamp(36px, 5.2vw, 56px); line-height: 1.05; }
+.home-teaser__lead { max-width: 340px; font-size: 15px; line-height: 1.6; margin: 0; }
+.home-teaser__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.home-teaser__card h3 { font-size: 30px; line-height: 1.05; }
+.home-teaser__card p { font-size: 14px; line-height: 1.55; margin: 10px 0 0; }
+.home-teaser__action { margin-top: 28px; display: inline-block; }
+
 .faq__box-1 { padding-top: 88px; padding-bottom: 96px; }
 .faq__text-2 { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-blue); margin-bottom: 12px; }
 .faq__text-3 { font-size: clamp(36px, 5.2vw, 56px); margin-bottom: 40px; }

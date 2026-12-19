@@ -52,11 +52,18 @@
 
   .highlights,
   .highlights__grid-2,
+  .home-teaser__grid,
   .services__grid,
   .works__grid,
   .about__grid,
   .faq__grid {
     grid-template-columns: 1fr;
+  }
+
+  .home-teaser__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
 
   .process__steps,
