@@ -111,15 +111,3 @@ h1 em i {
 .home-teaser__card h3 { font-size: 30px; line-height: 1.05; }
 .home-teaser__card p { font-size: 14px; line-height: 1.55; margin: 10px 0 0; }
 .home-teaser__action { margin-top: 28px; display: inline-block; }
-
-.faq__box-1 { padding-top: 88px; padding-bottom: 96px; }
-.faq__text-2 { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-blue); margin-bottom: 12px; }
-.faq__text-3 { font-size: clamp(36px, 5.2vw, 56px); margin-bottom: 40px; }
-.faq__grid-4 { display: grid; grid-template-columns: 1.8fr 1fr; gap: 32px; align-items: start; }
-.faq__grid-5 { display: grid; gap: 10px; }
-.faq__box-6 { background: var(--color-sky-soft); border-radius: 24px; padding: 28px; }
-.faq__face-wrap { display: block; width: 56px; height: 56px; border-radius: 50%; background: var(--color-white); overflow: hidden; margin-bottom: 16px; }
-.faq__face { display: block; width: 100%; height: 100%; transform: scale(2.2); transform-origin: 50% 42%; }
-.faq__text-8 { font-size: 32px; line-height: 1.05; }
-.faq__text-9 { font-size: 14px; line-height: 1.55; color: var(--color-muted-strong); margin: 10px 0 22px; }
-.faq__box-10 { display: block; }
