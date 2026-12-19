@@ -4,19 +4,19 @@
   "rewrites": [
     {
       "source": "/layanan",
-      "destination": "/pages/layanan.html"
+      "destination": "/pages/layanan"
     },
     {
       "source": "/karya",
-      "destination": "/pages/karya.html"
+      "destination": "/pages/karya"
     },
     {
       "source": "/proses",
-      "destination": "/pages/proses.html"
+      "destination": "/pages/proses"
     },
     {
       "source": "/tentang",
-      "destination": "/pages/tentang.html"
+      "destination": "/pages/tentang"
     }
   ]
 }
